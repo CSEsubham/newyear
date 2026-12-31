@@ -31,3 +31,9 @@ Use Calendar in either editor to write notes for any day of 2027. Save the gift 
 Run the Shared photo calendar section at the end of supabase/seed.sql once in the same project. Both editors have a Memories tab. Select a day, optionally type a shared caption, then use Add photos or Selfie. Review each caption and tap Yes, upload to share. Cancel discards the selection without uploading. Each confirmed photo is saved in a separate private database row. The gift and public calendar are unchanged. Use All photos, Surprise me, or the calendar thumbnails to revisit photos. The refresh button loads the other person's latest additions.
 
 The Calendar button on the countdown and story slides and the standalone /calendar page are available at any time. Dates are public. Personal gift notes appear in the unlocked story. Photos require an editor session or Smriti’s private invitation. Before she creates her password, opening the calendar with that link gives an hour of photo access without unlocking either editor. Keep the invitation private. After setup she can sign in with her password. The uploader can remove their pictures. JPEG copies are resized to at most 1920 pixels on the longest side, with a separate 320-pixel thumbnail. Keep original files separately for full-resolution backups. The database storage quota applies.
+
+## Sharing the surprise
+
+Share the homepage for a bunny preview. Set `SITE_URL` to your public HTTPS origin if you use a custom domain. Otherwise the preview uses the Vercel production domain or the request host. The card is generated during the build and contains no personal media.
+
+Pages ask search engines to skip indexing. Anyone with the link can still open the gift after midnight IST.

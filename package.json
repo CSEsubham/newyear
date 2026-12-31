@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "description": "",
   "scripts": {
-    "test": "tsc --noEmit && node --require tsx/cjs --test tests/*.test.cjs",
+    "test": "tsc --noEmit && node --import tsx --test tests/*.test.cjs",
     "dev": "next dev --hostname 127.0.0.1",
     "build": "next build",
     "start": "next start"

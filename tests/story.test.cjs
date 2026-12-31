@@ -4,6 +4,7 @@ const { JSDOM } = require("jsdom");
 const { act } = require("react");
 const createRoot = (container) =>
   require("react-dom/client").createRoot(container);
+const readGift = require("../app/api/gift/route.ts").GET;
 const Page = require("../app/page.tsx").default;
 const { POST } = require("../app/api/booth/route.ts");
 const { GET } = require("../app/api/time/route.ts");
@@ -126,6 +127,7 @@ test("IST midnight gate and full story", async (t) => {
   assert.equal((await answers(new Request("http://localhost"))).status, 423);
   let submissions = 0;
   t.mock.method(global, "fetch", async (url, options) => {
+    if (url === "/api/gift") return Response.json(draft);
     assert.equal(url, "/api/answers");
     submissions++;
     return answers(new Request("http://localhost", options));
@@ -133,8 +135,10 @@ test("IST midnight gate and full story", async (t) => {
   assert.equal((await GET().json()).remaining, 1);
   assert.equal((await Page()).props.story, undefined);
   assert.equal((await POST(new Request("http://localhost"))).status, 423);
+  assert.equal((await readGift()).status, 423);
   time++;
-  assert.equal((await Page()).props.story.letter, draft.letter);
+  assert.equal((await Page()).props.story, undefined);
+  assert.equal((await (await readGift()).json()).letter, draft.letter);
   assert.equal((await (await login()).json()).status, "create");
   assert.equal(
     (await login({ setup: true, password: "her-password", invite: "invalid" }))
@@ -191,7 +195,7 @@ test("IST midnight gate and full story", async (t) => {
     }),
   );
   assert.deepEqual((await openGift.json()).gift, herGift);
-  assert.equal((await Page()).props.story.letter, draft.letter);
+  assert.equal((await (await readGift()).json()).letter, draft.letter);
   const respond = (password) =>
     answers(
       new Request("http://localhost", {
@@ -217,7 +221,7 @@ test("IST midnight gate and full story", async (t) => {
     (await (await request("test-password")).json()).voice.url,
     audio,
   );
-  assert.ok(!JSON.stringify((await Page()).props).includes(audio));
+  assert.ok(!JSON.stringify(await (await readGift()).json()).includes(audio));
   assert.equal((await GET().json()).remaining, 0);
   assert.equal((await POST(new Request("http://localhost"))).status, 400);
   const { window } = new JSDOM('<div id="app"></div>');
@@ -230,7 +234,7 @@ test("IST midnight gate and full story", async (t) => {
   const root = createRoot(document.querySelector("#app"));
   const view = await Page();
   window.location.hash = "invite=" + invite;
-  await act(() => root.render(view));
+  await act(async () => root.render(view));
   assert.equal(
     document.querySelector(".editor-link").getAttribute("href"),
     "/smriti#invite=" + invite,
@@ -272,7 +276,15 @@ test("IST midnight gate and full story", async (t) => {
     result.answers.answers.map((a) => a.match),
     [false, true, false],
   );
-  check("my wife?");
+  async function waitForSlide(text) {
+    for (let i = 0; i < 100 && !document.body.textContent.includes(text); i++) {
+      await act(async () => {
+        await new Promise((resolve) => setTimeout(resolve, 10));
+      });
+    }
+    check(text);
+  }
+  await waitForSlide("my wife?");
   await click(".no");
   check("Why no");
   assert.ok(document.querySelector(".reason .primary").disabled);
@@ -296,7 +308,7 @@ test("IST midnight gate and full story", async (t) => {
   assert.equal(afterReason.answers.reason, "Let’s talk first");
   assert.deepEqual(afterReason.answers.answers, result.answers.answers);
   await click();
-  check("photo booth");
+  await waitForSlide("photo booth");
   assert.equal(document.querySelectorAll("input").length, 3);
   assert.ok(document.querySelector(".primary").disabled);
   const Gift = require("../app/gift.tsx").default;
@@ -470,6 +482,7 @@ test("IST midnight gate and full story", async (t) => {
   );
   check("For Subham");
   await click(".open-calendar");
+  await waitForSlide("Our 2027");
   let total = 0;
   for (let month = 0; month < 12; month++) {
     total += document.querySelectorAll(".days button").length;
@@ -537,4 +550,23 @@ test("the audio clip plays after the voice note without opening YouTube", async 
   assert.deepEqual(plays, [story.voice, story.clip]);
   await act(() => root.unmount());
   window.close();
+});
+
+test("share metadata uses only the public origin and generic artwork", (t) => {
+  const { homepageMetadata } = require("../app/metadata.ts");
+  const original = process.env.SITE_URL;
+  t.after(() => {
+    if (original === undefined) delete process.env.SITE_URL;
+    else process.env.SITE_URL = original;
+  });
+  process.env.SITE_URL =
+    "https://surprise.example/path?invite=private#invite=private";
+  const meta = homepageMetadata("localhost:3000");
+  assert.equal(meta.alternates.canonical.href, "https://surprise.example/");
+  assert.equal(
+    meta.openGraph.images[0].url.href,
+    "https://surprise.example/share-card",
+  );
+  assert.equal(meta.twitter.card, "summary_large_image");
+  assert.doesNotMatch(JSON.stringify(meta), /Smriti|Subham|invite|private/i);
 });

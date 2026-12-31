@@ -120,6 +120,7 @@ main {
   padding: 8px 0 24px;
 }
 .hero {
+  height: auto;
   display: block;
   width: min(365px, 80vw, 48vh);
   margin: 0 auto 12px;

@@ -12,10 +12,31 @@ import {
 import { Couple, useCouple } from "./couple";
 import { CalendarButton } from "./calendar-button";
 import Player from "./player";
-import Proposal from "./proposal";
-import Booth from "./booth";
+import dynamic from "next/dynamic";
 
 import { Story, youtubeId } from "./story";
+const loading = () => <p role="status">Opening…</p>;
+const Booth = dynamic(() => import("./booth"), { loading });
+const Proposal = dynamic(() => import("./proposal"), { loading });
+
+function Welcome({ recipient }: { recipient: string }) {
+  return (
+    <>
+      <img
+        className="hero"
+        width={400}
+        height={250}
+        fetchPriority="high"
+        src="/buns.svg"
+        alt=""
+      />
+      <h1>
+        Happy New Year, <em>{recipient}!</em>
+      </h1>
+      <p>Our first New Year together. Here’s to a whole year of us.</p>
+    </>
+  );
+}
 function Quiz({
   story,
   next,
@@ -146,6 +167,9 @@ function Clock({ remaining }: { remaining: number }) {
     <>
       <img
         className="hero"
+        width={400}
+        height={250}
+        fetchPriority="high"
         src="/buns.svg"
         alt="Two bunnies holding a love letter"
       />
@@ -176,7 +200,7 @@ function Clock({ remaining }: { remaining: number }) {
 
 export default function Gift({
   remaining,
-  story,
+  story: providedStory,
   preview = false,
   reverse = false,
 
@@ -189,6 +213,29 @@ export default function Gift({
 
   editMusic?: () => void;
 }) {
+  const [loaded, setLoaded] = useState<Story>();
+  const [failed, setFailed] = useState(false);
+  const [attempt, retry] = useState(0);
+  const story = providedStory ?? loaded;
+  useEffect(() => {
+    if (providedStory || remaining > 0 || preview || reverse) return;
+    const controller = new AbortController();
+    async function load() {
+      try {
+        const response = await fetch("/api/gift", {
+          cache: "no-store",
+          signal: controller.signal,
+        });
+        if (!response.ok) throw new Error("Gift unavailable");
+        const data = await response.json();
+        if (!controller.signal.aborted) setLoaded(data);
+      } catch {
+        if (!controller.signal.aborted) setFailed(true);
+      }
+    }
+    load();
+    return () => controller.abort();
+  }, [providedStory, remaining, preview, reverse, attempt]);
   const sender = reverse ? "Smriti" : "Subham",
     recipient = reverse ? "Subham" : "Smriti";
   const [step, go] = useState(0),
@@ -253,16 +300,38 @@ export default function Gift({
           </span>
           <CalendarButton dates={story?.dates} preview={preview} />
           {!preview && !reverse && (
-            <a className="editor-link" href={story ? editorLink : "/subham"}>
-              {story ? "Make a gift" : "Subham’s side"}
+            <a
+              className="editor-link"
+              href={remaining === 0 ? editorLink : "/subham"}
+            >
+              {remaining === 0 ? "Make a gift" : "Subham’s side"}
             </a>
           )}
         </header>
         <div className="garland" />
         <div className="garland right" />
         <main>
-          {!story ? (
+          {remaining > 0 ? (
             <Clock remaining={remaining} />
+          ) : !story ? (
+            <>
+              <nav aria-hidden="true" />
+              <section>
+                <Welcome recipient={recipient} />
+                <button
+                  className="primary"
+                  disabled={!failed}
+                  onClick={() => {
+                    setFailed(false);
+                    retry((n) => n + 1);
+                  }}
+                >
+                  {failed
+                    ? "Couldn’t open your surprise. Try again"
+                    : "Opening your surprise…"}
+                </button>
+              </section>
+            </>
           ) : (
             <>
               <nav>
@@ -294,17 +363,7 @@ export default function Gift({
                 </div>
               )}
               <section key={step}>
-                {step === 0 && (
-                  <>
-                    <img className="hero" src="/buns.svg" alt="" />
-                    <h1>
-                      Happy New Year, <em>{recipient}!</em>
-                    </h1>
-                    <p>
-                      Our first New Year together. Here’s to a whole year of us.
-                    </p>
-                  </>
-                )}
+                {step === 0 && <Welcome recipient={recipient} />}
                 {step === 1 && memory && (
                   <>
                     <h2>

@@ -1,8 +1,10 @@
 "use client";
-import Calendar from "./calendar";
-import SharedCalendar from "./shared-calendar";
+import dynamic from "next/dynamic";
 import { useRef, useState } from "react";
 import { CalendarHeart, X } from "lucide-react";
+const loading = () => <p role="status">Opening calendar…</p>;
+const Calendar = dynamic(() => import("./calendar"), { loading });
+const SharedCalendar = dynamic(() => import("./shared-calendar"), { loading });
 export function CalendarButton({
   dates,
   preview,
