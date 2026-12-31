@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250">
+<defs>
+<g id="heart" fill="#ff89a6" stroke="#dc597c" stroke-width="2.5"><path d="M0 14Q-25 -2 -13 -12Q-5 -18 0 -8Q7 -19 15 -11Q24 -1 0 14"/><path d="M-11 -6l3 -3" stroke="white" stroke-linecap="round"/></g>
+<g id="shine" fill="#ffd373" stroke="#bd8846" stroke-width="2"><path d="M0 -15Q2 -2 11 0Q2 2 0 15Q-2 2 -11 0Q-2 -2 0 -15Z"/></g>
+<g id="bun" stroke="#513c34" stroke-linejoin="round" stroke-linecap="round" stroke-width="4" fill="#fffdf6">
+<circle cx="85" cy="197" r="17"/>
+<path d="M105 144Q76 176 93 211C107 234 174 230 190 210Q205 183 177 145"/>
+<ellipse cx="114" cy="213" rx="22" ry="16" transform="rotate(22 114 213)"/>
+<g transform="rotate(9 145 120)">
+<path d="M98 85C54 14 112 -8 128 72L147 71C142 -9 205 3 177 80C210 94 224 149 181 163C135 179 77 169 76 134Q73 106 98 85Z"/>
+<path d="M107 77Q87 35 100 36Q110 37 118 73M156 68Q157 30 169 31Q180 35 168 72" fill="#ffc3c7" stroke="none"/>
+<g stroke="none" fill="#ffb1b6"><ellipse cx="116" cy="137" rx="15" ry="9"/><ellipse cx="189" cy="135" rx="11" ry="8"/></g>
+<path d="M110 135l-2 4m9 -4l-2 4m9 -4l-2 4" stroke="#ed858c" stroke-width="2"/>
+<g fill="#44322d" stroke="none"><ellipse cx="129" cy="122" rx="5" ry="7"/><ellipse cx="180" cy="121" rx="5" ry="7"/></g>
+<path d="M147 131q4 7 9 0q4 7 9 0" stroke-width="3" fill="none"/>
+</g></g>
+<g id="flower" stroke="#618854" stroke-width="3" fill="#9ec98a"><path d="M0 0v34Q-23 29 -19 19Q-9 17 0 32Q6 15 18 18Q19 29 0 34"/><path d="M0 -8C11 -25 20 -5 10 -3C28 3 13 17 6 9C9 26 -11 23 -7 9C-22 19 -26 -4 -11 -3C-23 -14 -4 -22 0 -8Z" fill="#fffef6" stroke-width="2"/><circle r="6" fill="#ffd366" stroke="none"/></g>
+</defs>
+<ellipse cx="200" cy="218" rx="165" ry="18" fill="#cde7bf"/>
+<use href="#flower" transform="translate(53 187) rotate(-12) scale(.85)"/>
+<use href="#flower" transform="translate(347 181) rotate(12)"/>
+<use href="#bun"/><use href="#bun" transform="translate(400) scale(-1 1)"/>
+<g stroke="#513c34" stroke-width="3.5" stroke-linejoin="round">
+<path fill="#83bd8a" d="M94 157q26 13 62 12l-4 16q-27 3 -56 -12q-7 -6 -2 -16M110 179l-10 20 16 -2 6 8 7 -22"/>
+<path fill="#ff97b1" d="M292 75Q255 43 266 84Q262 105 294 88Q325 108 320 80Q324 55 292 75Z"/><circle cx="293" cy="82" r="10" fill="#ffb7c5"/>
+<rect x="144" y="155" width="112" height="73" rx="8" fill="#ffb7c9"/>
+<path d="M147 225l51 -43 55 43M146 158l48 39q6 5 12 0l48 -39" fill="#ffd6de"/>
+<ellipse cx="145" cy="184" rx="14" ry="18" fill="#fffdf6" transform="rotate(-32 145 184)"/>
+<ellipse cx="255" cy="184" rx="14" ry="18" fill="#fffdf6" transform="rotate(32 255 184)"/>
+</g>
+<use href="#heart" transform="translate(200 192) scale(.75)"/>
+<use href="#heart" transform="translate(200 59) rotate(-8) scale(1.14)"/>
+<use href="#heart" transform="translate(50 105) rotate(-19) scale(.68)"/>
+<use href="#heart" transform="translate(348 76) rotate(19) scale(.7)"/>
+<use href="#shine" x="49" y="50"/><use href="#shine" x="359" y="123"/>
+<use href="#shine" transform="translate(67 146) scale(.6)"/>
+<use href="#shine" transform="translate(311 31) scale(.65)"/>
+<path d="M11 132l8 6M381 96l8 -7M182 21l-6 -9m36 12 6 -10" stroke="#f19bac" stroke-width="5" stroke-linecap="round"/>
+</svg>
