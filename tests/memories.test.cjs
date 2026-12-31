@@ -110,7 +110,9 @@ test("the calendar and all-photos viewer show the same shared collection", async
     { id: "a", author: "smriti", caption: "Midnight", day: "2027-01-01" },
     { id: "b", author: "subham", caption: "Hello", day: "2026-12-20" },
   ];
-  t.mock.method(global, "fetch", async () => Response.json(list));
+  t.mock.method(global, "fetch", async (url) =>
+    Response.json(url === "/api/calendar-session" ? { role: "subham" } : list),
+  );
   await act(async () =>
     root.render(createElement(Memories, { reverse: false, onBusy() {} })),
   );
@@ -128,6 +130,56 @@ test("the calendar and all-photos viewer show the same shared collection", async
   assert.doesNotMatch(document.querySelector("dialog").textContent, /Remove/);
   await click('[aria-label="Next picture"]');
   assert.match(document.querySelector("dialog").textContent, /Hello/);
+  const { CalendarButton } = require("../app/calendar-button.tsx");
+  window.HTMLDialogElement.prototype.close = function () {
+    this.open = false;
+    this.dispatchEvent(new window.Event("close"));
+  };
+  await act(async () =>
+    root.render(createElement(CalendarButton, { preview: false })),
+  );
+  await click(".open-calendar");
+  for (
+    let i = 0;
+    i < 100 && !document.querySelector(".contact-sheet button");
+    i++
+  ) {
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 10));
+    });
+  }
+  const modes = ".shared-calendar > .journal-modes";
+  const allPics = modes + " button:nth-child(2)";
+  assert.equal(document.querySelector(allPics).textContent, "All pics");
+  await click('[aria-label="Previous photo month"]');
+  await click('[aria-label^="2026-12-20"]');
+  await click(allPics);
+  assert.equal(document.querySelectorAll(".contact-sheet button").length, 2);
+  assert.equal(
+    document.querySelector(allPics).getAttribute("aria-pressed"),
+    "true",
+  );
+  await click(".contact-sheet button");
+  await click('[aria-label="Close photo"]');
+  assert.ok(
+    document.querySelector(".calendar-popup[open] .shared-calendar"),
+    "closing the photo should leave the calendar intact",
+  );
+  assert.equal(document.querySelectorAll(".contact-sheet button").length, 2);
+  await click(".contact-sheet button");
+  await act(async () => document.querySelector(".photo-view").close());
+  assert.equal(
+    document.querySelector(allPics).getAttribute("aria-pressed"),
+    "true",
+  );
+  await click(modes + " button:first-child");
+  assert.equal(document.querySelectorAll(".contact-sheet button").length, 1);
+  assert.match(document.querySelector(".contact-sheet").textContent, /Hello/);
+  await click(allPics);
+  await click('[aria-label="Close calendar"]');
+  assert.equal(document.querySelector(".calendar-popup"), null);
+  await click(".open-calendar");
+  assert.ok(document.querySelector(".calendar-popup[open] .shared-calendar"));
   await act(() => root.unmount());
   window.close();
 });

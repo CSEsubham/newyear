@@ -1320,7 +1320,8 @@ body:has(.photo-view[open]) {
   margin: 0 auto 16px;
 }
 .shared-calendar > .journal-modes button {
-  padding: 9px 18px;
+  min-height: 44px;
+  padding: 9px clamp(7px, 2.5vw, 16px);
 }
 .shared-calendar .no {
   display: block;

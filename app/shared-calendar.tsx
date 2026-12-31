@@ -11,7 +11,7 @@ export default function SharedCalendar({
   const [role, identify] = useState<
     "smriti" | "subham" | "pending" | "guest" | "offline"
   >("pending");
-  const [album, show] = useState(true);
+  const [mode, show] = useState<"calendar" | "all" | "dates">("calendar");
   const [busy, wait] = useState(false);
   const [hash, save] = useState("");
   useEffect(() => {
@@ -30,13 +30,14 @@ export default function SharedCalendar({
         const { role } = await res.json();
         if (active) {
           identify(role || "guest");
-          if (!role) show(false);
+          if (!role)
+            show((current) => (current === "calendar" ? "dates" : current));
         }
       })
       .catch(() => {
         if (active) {
           identify("offline");
-          show(false);
+          show((current) => (current === "calendar" ? "dates" : current));
         }
       });
     return () => {
@@ -46,18 +47,24 @@ export default function SharedCalendar({
   return (
     <div className="shared-calendar studio">
       <div className="journal-modes">
-        <button aria-pressed={album} onClick={() => show(true)}>
-          Photo calendar
+        <button
+          aria-pressed={mode === "calendar"}
+          onClick={() => show("calendar")}
+        >
+          Calendar
+        </button>
+        <button aria-pressed={mode === "all"} onClick={() => show("all")}>
+          All pics
         </button>
         <button
           disabled={busy}
-          aria-pressed={!album}
-          onClick={() => show(false)}
+          aria-pressed={mode === "dates"}
+          onClick={() => show("dates")}
         >
           Our 2027
         </button>
       </div>
-      {!album ? (
+      {mode === "dates" ? (
         <Calendar dates={dates} />
       ) : role === "pending" ? (
         <p role="status">Opening our photos…</p>
@@ -77,7 +84,14 @@ export default function SharedCalendar({
           </a>
         </>
       ) : (
-        <Memories reverse={role === "smriti"} onBusy={wait} />
+        <Memories
+          reverse={role === "smriti"}
+          onBusy={wait}
+          gallery={{
+            all: mode === "all",
+            showAll: (all) => show(all ? "all" : "calendar"),
+          }}
+        />
       )}
     </div>
   );

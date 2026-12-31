@@ -345,7 +345,7 @@ export default function Gift({
                     <ChevronLeft />
                   </button>
                 )}
-                {Array.from({ length: 7 }, (_, i) => (
+                {Array.from({ length: reverse ? 7 : 8 }, (_, i) => (
                   <i key={i} className={step === i ? "active" : ""} />
                 ))}
               </nav>
@@ -362,7 +362,7 @@ export default function Gift({
                   />
                 </div>
               )}
-              <section key={step}>
+              <section key={Math.min(step, 6)}>
                 {step === 0 && <Welcome recipient={recipient} />}
                 {step === 1 && memory && (
                   <>
@@ -459,21 +459,47 @@ export default function Gift({
                     preview={preview}
                   />
                 )}
-                {step === 6 && (
-                  <Booth
-                    poses={story.poses}
-                    cues={story.poseCues}
-                    preview={preview}
-                    onRecording={(active) => {
-                      if (active) {
-                        song.current?.pause();
-                        voice.current?.pause();
-                      }
-                      record(active);
-                    }}
-                  />
+                {step >= 6 && (
+                  <div hidden={step === 7}>
+                    <Booth
+                      onFinish={reverse ? undefined : next}
+                      poses={story.poses}
+                      cues={story.poseCues}
+                      preview={preview}
+                      onRecording={(active) => {
+                        if (active) {
+                          song.current?.pause();
+                          voice.current?.pause();
+                        }
+                        record(active);
+                      }}
+                    />
+                  </div>
                 )}
-                {step === 6 && !reverse && !preview && (
+                {step === 7 && !reverse && (
+                  <section aria-live="polite">
+                    <Heart fill="#ffb9cb" aria-hidden="true" />
+                    <h2>
+                      Smriti, you’re <em>my life.</em>
+                    </h2>
+                    <article>
+                      On December 20, I met a girl online. Two days later, she
+                      said yes to me. And now I get to start a whole new year
+                      with you. When we moved from the site to Insta, I never
+                      thought we’d end up dating.{"\n\n"}
+                      I hope you’ll be with me forever, Smriti. I want every
+                      midnight kiss, every cute smile jo tum deti ho, and every
+                      silly photo in between. Aur hot photos bhi, ofc 👀{"\n\n"}
+                      Calls toh important hain yrr… aur messages bhi 👀{"\n\n"}
+                      Happy New Year, my love. I love you.
+                      <strong>Forever yours, Subham, your own Laduu ♡</strong>
+                    </article>
+                    <button className="no" onClick={() => go(6)}>
+                      Back to our photo strip
+                    </button>
+                  </section>
+                )}
+                {step >= 6 && !reverse && !preview && (
                   <a className="make-gift" href={editorLink}>
                     💌 Make one for Subham
                   </a>

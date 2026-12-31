@@ -67,7 +67,9 @@ function LocalPreview({ source }: { source: File | string }) {
 export default function Memories({
   reverse,
   onBusy,
+  gallery,
 }: {
+  gallery?: { all: boolean; showAll: (all: boolean) => void };
   reverse: boolean;
   onBusy: (v: boolean) => void;
 }) {
@@ -78,7 +80,9 @@ export default function Memories({
   );
   const [year, month] = day.split("-").map(Number);
   const [photos, set] = useState<Pic[]>([]);
-  const [all, showAll] = useState(false);
+  const [editorAll, setEditorAll] = useState(false);
+  const all = gallery?.all ?? editorAll;
+  const showAll = gallery?.showAll ?? setEditorAll;
   const [status, say] = useState("Opening our album…");
   const [drafts, edit] = useState<Draft[]>([]);
   const review = useRef<HTMLDialogElement>(null);
@@ -247,25 +251,31 @@ export default function Memories({
         Just the two of us · {photos.length}{" "}
         {photos.length === 1 ? "photo" : "photos"}
       </p>
-      <div className="journal-modes">
-        <button aria-pressed={!all} onClick={() => showAll(false)}>
-          Calendar
-        </button>
-        <button aria-pressed={all} onClick={() => showAll(true)}>
-          All photos
-        </button>
-        {photos.length > 0 && (
-          <button
-            onClick={() => {
-              showAll(true);
-              view(photos[Math.floor(Math.random() * photos.length)]);
-            }}
-          >
-            <Shuffle size={17} />
-            Surprise me
-          </button>
-        )}
-      </div>
+      {(!gallery || photos.length > 0) && (
+        <div className="journal-modes">
+          {!gallery && (
+            <>
+              <button aria-pressed={!all} onClick={() => showAll(false)}>
+                Calendar
+              </button>
+              <button aria-pressed={all} onClick={() => showAll(true)}>
+                All pics
+              </button>
+            </>
+          )}
+          {photos.length > 0 && (
+            <button
+              onClick={() => {
+                showAll(true);
+                view(photos[Math.floor(Math.random() * photos.length)]);
+              }}
+            >
+              <Shuffle size={17} />
+              Surprise me
+            </button>
+          )}
+        </div>
+      )}
       {!all && (
         <>
           <div className="month">

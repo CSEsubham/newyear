@@ -1,6 +1,6 @@
 "use client";
 import dynamic from "next/dynamic";
-import { useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { CalendarHeart, X } from "lucide-react";
 const loading = () => <p role="status">Opening calendar…</p>;
 const Calendar = dynamic(() => import("./calendar"), { loading });
@@ -14,38 +14,44 @@ export function CalendarButton({
 }) {
   const [opened, open] = useState(false);
   const ref = useRef<HTMLDialogElement>(null);
+  useLayoutEffect(() => {
+    const dialog = ref.current;
+    if (!opened || !dialog) return;
+    // Native close events stay on the dialog that closed, including nested viewers.
+    const handleClose = () => {
+      if (!dialog.open) open(false);
+    };
+    dialog.addEventListener("close", handleClose);
+    dialog.showModal();
+    return () => dialog.removeEventListener("close", handleClose);
+  }, [opened]);
+
   return (
     <>
       <button
         className="open-calendar"
-        onClick={() => {
-          open(true);
-          ref.current?.showModal();
-        }}
+        aria-haspopup="dialog"
+        onClick={() => open(true)}
       >
         <CalendarHeart size={18} />
         Calendar
       </button>
-      <dialog
-        className="calendar-popup"
-        ref={ref}
-        aria-label="Our calendar"
-        onClose={() => open(false)}
-      >
-        <button
-          className="circle"
-          aria-label="Close calendar"
-          onClick={() => ref.current?.close()}
-        >
-          <X />
-        </button>
-        {opened &&
-          (preview ? (
+      {opened && (
+        <dialog className="calendar-popup" ref={ref} aria-label="Our calendar">
+          <button
+            className="circle"
+            aria-label="Close calendar"
+            onClick={() => ref.current?.close()}
+          >
+            <X />
+          </button>
+          {preview ? (
             <Calendar dates={dates} />
           ) : (
             <SharedCalendar dates={dates} />
-          ))}
-      </dialog>
+          )}
+        </dialog>
+      )}
     </>
   );
 }

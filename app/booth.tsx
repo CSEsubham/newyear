@@ -24,7 +24,9 @@ export default function Booth({
   cues,
   preview,
   onRecording,
+  onFinish,
 }: {
+  onFinish?: () => void;
   poses: string[];
   cues?: string[];
   preview: boolean;
@@ -132,6 +134,15 @@ export default function Booth({
               onRecording(active);
             }}
           />
+          {onFinish && (
+            <button
+              className="primary"
+              disabled={busy || recording}
+              onClick={onFinish}
+            >
+              One last thing, Smriti 💌
+            </button>
+          )}
         </>
       ) : (
         <>

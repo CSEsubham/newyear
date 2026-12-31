@@ -469,6 +469,15 @@ test("IST midnight gate and full story", async (t) => {
   assert.deepEqual(response.answers.answers, result.answers.answers);
   check("Record again");
   check("Mic off");
+  const strip = document.querySelector("a[download]").href;
+  await click("section > div > button.primary");
+  check("Smriti, you’re my life.");
+  check("I hope you’ll be with me forever");
+  check("from the site to Insta");
+  check("your own Laduu ♡");
+  await click('[aria-label="Previous slide"]');
+  assert.equal(document.querySelector("a[download]").href, strip);
+  assert.equal(document.querySelector(".voice audio").src, audio);
   await act(() =>
     root.render(
       require("react").createElement(Gift, {
