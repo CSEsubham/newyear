@@ -236,8 +236,14 @@ test("IST midnight gate and full story", async (t) => {
   window.location.hash = "invite=" + invite;
   await act(async () => root.render(view));
   assert.equal(
-    document.querySelector(".editor-link").getAttribute("href"),
+    document
+      .querySelector('.editor-link[href^="/smriti"]')
+      .getAttribute("href"),
     "/smriti#invite=" + invite,
+  );
+  assert.equal(
+    document.querySelector('.editor-link[href="/subham"]').textContent,
+    "Subham’s side",
   );
   const click = (selector = ".primary") =>
     act(async () => document.querySelector(selector).click());

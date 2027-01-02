@@ -300,12 +300,16 @@ export default function Gift({
           </span>
           <CalendarButton dates={story?.dates} preview={preview} />
           {!preview && !reverse && (
-            <a
-              className="editor-link"
-              href={remaining === 0 ? editorLink : "/subham"}
-            >
-              {remaining === 0 ? "Make a gift" : "Subham’s side"}
-            </a>
+            <div className="editor-links">
+              {remaining === 0 && (
+                <a className="editor-link" href={editorLink}>
+                  Smriti’s side
+                </a>
+              )}
+              <a className="editor-link" href="/subham">
+                Subham’s side
+              </a>
+            </div>
           )}
         </header>
         <div className="garland" />
